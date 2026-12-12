@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {bubbleFrames,binaryFrames,stackFrames,traversalFrames,getFrames} from '../assets/js/algorithms.js';
+import {EMPTY_PROGRESS,percentage,saveProgress,loadProgress,toggleIn,sanitizeProgress} from '../assets/js/progress.js';
+import {LEVELS,TOPICS,CONTESTS} from '../assets/js/content.js';
+import {EXTERNAL_PROBLEMS} from '../assets/js/practice-hub.js';
+test('Bubble Sort: đầu vào không bị đột biến, xử lý rỗng giả và trùng',()=>{for(const arr of [[5,1,2,2],[4],[1,2,3],[0,9,0]]){const original=[...arr],steps=bubbleFrames(arr);assert.deepEqual(steps.at(-1).array,[...arr].sort((a,b)=>a-b));assert.deepEqual(arr,original)}assert.throws(()=>bubbleFrames([]));});
+test('Binary Search: đã sắp, tìm thấy và không thấy',()=>{let s=binaryFrames([9,3,5,1],5);assert.equal(s.at(-1).found,true);assert.equal(s.at(-1).array[s.at(-1).active[0]],5);s=binaryFrames([1,2,3],8);assert.equal(s.at(-1).found,false);});
+test('Stack LIFO',()=>{const s=stackFrames();assert.deepEqual(s.at(-1).stack,[4,2]);assert.equal(s.at(-1).top,2)});
+test('BFS/DFS: duyệt đủ 7 đỉnh, không trùng',()=>{for(const m of ['bfs','dfs']){const s=traversalFrames(m);assert.equal(s.at(-1).order.length,7);assert.equal(new Set(s.at(-1).order).size,7);assert.equal(s.at(-1).order[0],1)}assert.deepEqual(traversalFrames('bfs').at(-1).order,[1,2,3,4,5,6,7]);});
+test('Five visualizers produce frames',()=>{for(const id of ['bubble','binary','stack','bfs','dfs'])assert.ok(getFrames(id).length>=2)});
+test('Storage: sanitize corrupted, save and restore',()=>{const store=new Map();const storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};let p=EMPTY_PROGRESS();p=toggleIn(p,'bookmarks','p01');p=saveProgress(p,storage);assert.deepEqual(loadProgress(storage).bookmarks,['p01']);assert.equal(percentage(2,4),50);assert.equal(percentage(0,0),0);assert.deepEqual(sanitizeProgress(null).bookmarks,[]);});
+test('Content integrity: 6 levels, 25 topics and valid external-task cross references',()=>{assert.equal(LEVELS.length,6);assert.equal(TOPICS.length,25);const ids=new Set(TOPICS.map(x=>x.id)),problems=new Set(EXTERNAL_PROBLEMS.map(p=>p.id));assert.equal(ids.size,TOPICS.length);for(const t of TOPICS){for(const id of t.prerequisites)assert.ok(ids.has(id),`unknown prereq ${id}`);for(const id of t.problems)assert.ok(problems.has(id),`unknown external problem ${id}`)}for(const p of EXTERNAL_PROBLEMS)for(const topicId of p.topicIds)assert.ok(ids.has(topicId),`unknown topic ${topicId} on ${p.id}`);assert.ok(CONTESTS.length>=3);});

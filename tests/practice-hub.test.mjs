@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {PRACTICE_PLATFORMS,EXTERNAL_PROBLEMS} from '../assets/js/practice-hub.js';
+import {EMPTY_PROGRESS,toggleIn,sanitizeProgress} from '../assets/js/progress.js';
+import {TOPICS} from '../assets/js/content.js';
+test('Practice Hub: 5 platforms, 26 unique verified-shaped source links',()=>{assert.equal(PRACTICE_PLATFORMS.length,5);assert.equal(EXTERNAL_PROBLEMS.length,26);assert.equal(new Set(EXTERNAL_PROBLEMS.map(x=>x.id)).size,EXTERNAL_PROBLEMS.length);assert.equal(new Set(EXTERNAL_PROBLEMS.map(x=>x.url)).size,EXTERNAL_PROBLEMS.length);});
+test('Practice Hub: every curated problem maps to correct official platform and has learning value',()=>{const domains={leetcode:'leetcode.com',vnoj:'oj.vnoi.info',codeforces:'codeforces.com',atcoder:'atcoder.jp',cses:'cses.fi'};for(const p of EXTERNAL_PROBLEMS){const u=new URL(p.url);assert.equal(u.protocol,'https:');assert.equal(u.hostname,domains[p.platform]);assert.ok(p.title&&p.goal&&p.hint&&p.topic&&Array.isArray(p.topicIds));assert.ok(['Easy','Medium','Hard'].includes(p.difficulty));assert.ok(Number.isInteger(p.level)&&p.level>=0&&p.level<=5)}});
+test('Practice Hub: existing local progress remains compatible with new ID namespace',()=>{let p=EMPTY_PROGRESS();p=toggleIn(p,'bookmarks','lc-two-sum');p=toggleIn(p,'bookmarks','p01');assert.ok(sanitizeProgress(p).bookmarks.includes('p01'));assert.ok(sanitizeProgress(p).bookmarks.includes('lc-two-sum'))});
+
+test('Practice Hub: topic links are bidirectional and valid',()=>{const ids=new Set(TOPICS.map(t=>t.id));for(const p of EXTERNAL_PROBLEMS){for(const id of p.topicIds)assert.ok(ids.has(id),`unknown topic ${id}`)}for(const t of TOPICS){for(const id of t.problems){const problem=EXTERNAL_PROBLEMS.find(p=>p.id===id);assert.ok(problem,`unknown problem ${id}`);assert.ok(problem.topicIds.includes(t.id),`${id} does not point back to ${t.id}`)}}});

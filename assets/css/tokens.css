@@ -1,0 +1,9 @@
+:root{
+  color-scheme:light;
+  --bg-page:#f7f9fc;--bg-surface:#fff;--bg-soft:#f2f6fc;--text-primary:#14213d;--text-secondary:#52627b;--muted:#8492a6;
+  --brand-primary:#1d4ed8;--brand-hover:#1e40af;--brand-soft:#eaf1ff;--border-subtle:#e3e8f0;
+  --status-success:#16875d;--status-warning:#b7791f;--status-error:#c24141;
+  --radius-card:14px;--radius-control:9px;--content-max:1240px;
+  --shadow-card:0 7px 27px rgba(23,42,77,.035);
+  --font-ui:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
